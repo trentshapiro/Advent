@@ -5,19 +5,17 @@ lines =
   |> File.read!()
   |> String.trim()
   |> String.graphemes()
-  |> Enum.map(&String.to_atom/1)
 
 defmodule Day02 do
   def grapheme_map(str_in) do
     str_in
     |> String.graphemes()
-    |> Enum.map(&String.to_atom/1)
     |> Enum.with_index()
     |> Map.new()
   end
 
   def sum_line(lines, positions) do
-    [:r | lines]
+    ["r" | lines]
     |> Enum.chunk_every(2, 1, :discard)
     |> Enum.map(fn [a, b] ->
       Integer.mod(
