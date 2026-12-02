@@ -21,10 +21,11 @@ defmodule Day02 do
       ) + 1
     end)
     |> Enum.sum()
+    |> IO.puts()
   end
 end
 
-Day02.sum_line(lines, positions) |> IO.puts()
+Day02.sum_line(lines, positions)
 
 ### Part 2
 max_order =
@@ -36,4 +37,3 @@ Enum.frequencies(lines)
 |> Enum.sort_by(&Map.fetch!(max_order, elem(&1,0)))
 |> Enum.flat_map(&List.duplicate(elem(&1,0), elem(&1,1)))
 |> Day02.sum_line(positions)
-|> IO.puts()
