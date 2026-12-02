@@ -5,14 +5,19 @@ lines =
   |> File.read!()
   |> String.trim()
   |> String.graphemes()
-
-positions =
-  Enum.with_index(["r", "o", "y", "g", "b", "v"])
-  |> Map.new()
+  |> Enum.map(&String.to_atom/1)
 
 defmodule Day02 do
+  def grapheme_map(str_in) do
+    str_in
+    |> String.graphemes()
+    |> Enum.map(&String.to_atom/1)
+    |> Enum.with_index()
+    |> Map.new()
+  end
+
   def sum_line(lines, positions) do
-    ["r" | lines]
+    [:r | lines]
     |> Enum.chunk_every(2, 1, :discard)
     |> Enum.map(fn [a, b] ->
       Integer.mod(
@@ -25,15 +30,11 @@ defmodule Day02 do
   end
 end
 
-Day02.sum_line(lines, positions)
+Day02.sum_line(lines, Day02.grapheme_map("roygbv"))
 
 ### Part 2
-max_order =
-  ["r", "v", "b", "g", "y", "o"]
-  |> Enum.with_index()
-  |> Map.new()
 
 Enum.frequencies(lines)
-|> Enum.sort_by(&Map.fetch!(max_order, elem(&1,0)))
-|> Enum.flat_map(&List.duplicate(elem(&1,0), elem(&1,1)))
-|> Day02.sum_line(positions)
+|> Enum.sort_by(&Map.fetch!(Day02.grapheme_map("rvbgyo"), elem(&1, 0)))
+|> Enum.flat_map(&List.duplicate(elem(&1, 0), elem(&1, 1)))
+|> Day02.sum_line(Day02.grapheme_map("roygbv"))
