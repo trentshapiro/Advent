@@ -16,13 +16,13 @@ defmodule Day03 do
 
     for {row_idx, col_idx} <- start_points,
         {row_next, col_next} <- start_points,
-        offset_x = row_next - row_idx,
-        offset_y = col_next - col_idx,
-        offset_x >= 1,
-        offset_y >= 0,
-        atom == :rotated or offset_y == 0,
-        MapSet.member?(start_points, {row_idx - offset_y, col_idx + offset_x}),
-        MapSet.member?(start_points, {row_next - offset_y, col_next + offset_x}) do
+        offset_down = row_next - row_idx,
+        offset_right = col_next - col_idx,
+        offset_down >= 1,
+        offset_right >= 0,
+        atom == :rotated or offset_right == 0,
+        MapSet.member?(start_points, {row_idx - offset_right, col_idx + offset_down}),
+        MapSet.member?(start_points, {row_next - offset_right, col_next + offset_down}) do
       1
     end
     |> length()
