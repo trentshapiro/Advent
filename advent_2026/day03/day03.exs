@@ -15,14 +15,14 @@ defmodule Day03 do
       end
 
     for {row_idx, col_idx} <- start_points,
-        {row_b, col_b} <- start_points,
-        offset_x = row_b - row_idx,
-        offset_y = col_b - col_idx,
+        {row_next, col_next} <- start_points,
+        offset_x = row_next - row_idx,
+        offset_y = col_next - col_idx,
         offset_x >= 1,
         offset_y >= 0,
         atom == :rotated or offset_y == 0,
         MapSet.member?(start_points, {row_idx - offset_y, col_idx + offset_x}),
-        MapSet.member?(start_points, {row_b - offset_y, col_b + offset_x}) do
+        MapSet.member?(start_points, {row_next - offset_y, col_next + offset_x}) do
       1
     end
     |> length()
