@@ -6,28 +6,30 @@ ops =
   |> Enum.map(&String.slice(&1, 1..-2//1))
 
 defmodule Day05 do
-  def parse_op("oct"), do: :oct
-  def parse_op("bksp"), do: :bksp
-  def parse_op("*" <> n), do: {:mul, String.to_integer(n)}
-  def parse_op("/" <> n), do: {:div, String.to_integer(n)}
-
-  def parse_op(op) do
-    case String.split(op, "->") do
-      [a, b] -> {:replace, a, b}
-      [digits] -> {:append, digits}
-    end
+def parse_op(op) do
+  case String.split(op, "->") do
+    ["oct"] -> :oct
+    ["bksp"] -> :bksp
+    ["*" <> n] -> {:mul, String.to_integer(n)}
+    ["/" <> n] -> {:div, String.to_integer(n)}
+    [a, b] -> {:replace, a, b}
+    [digits] -> {:append, digits}
   end
+end
 
-  def press({:mul, k}, n), do: n * k
-  def press({:div, k}, n), do: div(n, k)
-  def press(:oct, n), do: n |> Integer.digits(8) |> Integer.undigits()
-  def press(:bksp, n) when n < 10, do: 0
-  def press(:bksp, n), do: div(n, 10)
-  def press({:append, d}, 0), do: String.to_integer(d)
-  def press({:append, d}, n), do: String.to_integer("#{n}#{d}")
-
-  def press({:replace, a, b}, n),
-    do: n |> Integer.to_string() |> String.replace(a, b) |> String.to_integer()
+def press(op, n) do
+  case {op, n} do
+    {{:mul, k}, n} -> n * k
+    {{:div, k}, n} -> div(n, k)
+    {:oct, n} -> n |> Integer.digits(8) |> Integer.undigits()
+    {:bksp, n} when n < 10 -> 0
+    {:bksp, n} -> div(n, 10)
+    {{:append, d}, 0} -> String.to_integer(d)
+    {{:append, d}, n} -> String.to_integer("#{n}#{d}")
+    {{:replace, a, b}, n} ->
+      n |> Integer.to_string() |> String.replace(a, b) |> String.to_integer()
+  end
+end
 
 
   def reachable(ops, presses, seen \\ MapSet.new([0])) do
