@@ -40,6 +40,20 @@ defmodule Day06 do
     end)
     |> Map.new()
   end
+
+  @spec align_grid(grid, %{id => pos}, id) :: pos | nil
+  def align_grid(grid, known, target) do
+    shifts = for {id, {kx, ky}} <- known, {x, y} = grid[id], uniq: true, do: {kx - x, ky - y}
+
+    case shifts do
+      [{dx, dy}] ->
+        {x, y} = grid[target]
+        {x + dx, y + dy}
+
+      _ ->
+        nil
+    end
+  end
 end
 
 pieces =
@@ -62,23 +76,9 @@ E.at(corners, 0)
 |> IO.inspect()
 
 # Part 2
-known = %{
-  "1" => {47, 30},
-  "2" => {29, 59},
-  "3" => {56, 35}
-}
+known = %{"1" => {47, 30}, "2" => {29, 59}, "3" => {56, 35}}
 
-corners
-|> Stream.flat_map(fn corner ->
-  Stream.map(pieces[corner], &Day06.build_grid(pieces, corner, &1))
-end)
-|> E.find_value(fn coords ->
-  {kx, ky} = known["1"]
-  {x1, y1} = coords["1"]
-  shift = fn {x, y} -> {x + kx - x1, y + ky - y1} end
-
-  if E.all?(known, fn {id, pos} -> shift.(coords[id]) == pos end) do
-    shift.(coords["2026"])
-  end
-end)
+for(corner <- corners, first <- pieces[corner], do: {corner, first})
+|> Stream.map(fn {corner, first} -> Day06.build_grid(pieces, corner, first) end)
+|> E.find_value(&Day06.align_grid(&1, known, "2026"))
 |> IO.inspect()
