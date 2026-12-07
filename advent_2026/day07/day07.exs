@@ -31,12 +31,11 @@ defmodule Day07 do
 
   @spec parse_point(S.t()) :: point
   def parse_point(coords) do
-    [x, y] = coords |> S.split(",") |> E.map(&S.to_integer/1)
-    {x, y}
+    coords |> S.split(",") |> E.map(&S.to_integer/1) |> List.to_tuple()
   end
 
-  @spec map_row(row, (integer -> integer)) :: row
-  def map_row({coeffs, {x, y}}, fun) do
+  @spec scale(row, (integer -> integer)) :: row
+  def scale({coeffs, {x, y}}, fun) do
     {Map.new(coeffs, fn {name, coeff} -> {name, fun.(coeff)} end), {fun.(x), fun.(y)}}
   end
 
@@ -44,7 +43,10 @@ defmodule Day07 do
   def simplify({coeffs, {x, y}}) do
     coeffs = Map.reject(coeffs, fn {_name, coeff} -> coeff == 0 end)
     divisor = coeffs |> Map.values() |> E.reduce(I.gcd(x, y), &I.gcd/2)
-    if divisor in [0, 1], do: {coeffs, {x, y}}, else: map_row({coeffs, {x, y}}, &div(&1, divisor))
+
+    if divisor in [0, 1],
+      do: {coeffs, {x, y}},
+      else: scale({coeffs, {x, y}}, &div(&1, divisor))
   end
 
   @spec eliminate(row, name, row) :: row
@@ -54,8 +56,8 @@ defmodule Day07 do
         row
 
       coeff ->
-        {coeffs, {x, y}} = map_row(row, &(&1 * pivot_coeffs[pivot]))
-        {other_coeffs, {other_x, other_y}} = map_row(pivot_row, &(&1 * -coeff))
+        {coeffs, {x, y}} = scale(row, &(&1 * pivot_coeffs[pivot]))
+        {other_coeffs, {other_x, other_y}} = scale(pivot_row, &(&1 * -coeff))
 
         {Map.merge(coeffs, other_coeffs, fn _name, a, b -> a + b end), {x + other_x, y + other_y}}
         |> simplify()
